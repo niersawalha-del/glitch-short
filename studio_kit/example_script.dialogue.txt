@@ -1,0 +1,55 @@
+# FREE AI VIDEO: GLITCH Funny Mode, 9:16 Short/Reel, ~32 s, story-time style
+# Hook: GLITCH stops the scroll: Google made AI video free... but there's a catch.
+# Facts (Google Workspace blog, "Omni 1.2 Flash in Google Vids", 5 Nov 2026): Vids now runs on Omni 1.2 Flash;
+# anyone with a Google account can make up to three 15-second videos per month at no cost; text to video;
+# reference images to video with consistent characters; more natural narration. Access at vids.new.
+# L07 "dancing cat" is GLITCH's joke, not a real test.
+LINE_ID: L01
+CHARACTER: GLITCH
+MODE: EXCITED
+EMOTION: SHOCKED
+DIALOGUE: "STOP scrolling! Google just made AI video... FREE! [beat] Like, actually free!"
+DELIVERY: Explosive, fast, breaking the fourth wall, grabbing the viewer.
+---
+LINE_ID: L02
+CHARACTER: GLITCH
+MODE: NORMAL
+EMOTION: EXPLAINING
+DIALOGUE: "It's in Google Vids. Anyone with a Google account gets their new video model, Omni 1.2 Flash."
+DELIVERY: Quick teacher voice, still hyped.
+---
+LINE_ID: L03
+CHARACTER: GLITCH
+MODE: EXCITED
+EMOTION: AMAZED
+DIALOGUE: "Type a sentence, boom, video. Drop in a picture, it comes alive. Same character, first frame to last!"
+DELIVERY: Rapid-fire, each beat punchier than the last.
+---
+LINE_ID: L04
+CHARACTER: GLITCH
+MODE: COMEDY
+EMOTION: SUSPICIOUS
+DIALOGUE: "But nothing is free. [beat] So I read the fine print. You're welcome."
+DELIVERY: Suspicious squint, then smug.
+---
+LINE_ID: L05
+CHARACTER: GLITCH
+MODE: COMEDY
+EMOTION: OUTRAGED
+DIALOGUE: "Three videos. A MONTH. Fifteen seconds each. [beat] THREE!"
+DELIVERY: Building outrage, last word yelled.
+---
+LINE_ID: L06
+CHARACTER: GLITCH
+MODE: SERIOUS
+EMOTION: HONEST
+DIALOGUE: "Real talk: write your prompt and storyboard first. Don't burn a free video on a test."
+DELIVERY: Suddenly calm and direct to camera.
+---
+LINE_ID: L07
+CHARACTER: GLITCH
+MODE: COMEDY
+EMOTION: PLAYFUL
+DIALOGUE: "What would YOU make with your three? Comment below! [beat] I already wasted mine on a dancing cat."
+DELIVERY: Playful CTA, embarrassed laugh at the end.
+ENDING: Embarrassed chuckle.
