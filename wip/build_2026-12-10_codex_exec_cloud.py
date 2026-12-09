@@ -373,7 +373,7 @@ def sL6(t, f):   # Real talk: | run it once, | watch it work... | THEN put it on
         if t >= tk:
             place(pil, check_box(True, 100), 170, 450 + k * 165, pop(t, tk), -4, 1, 0.3)
             place(pil, pill(lab, 50, (60, 70, 130) if k < 2 else (200, 140, 0)), 600, 450 + k * 165, pop(t, tk + 0.05), 0)
-    if t >= p[3] + 0.4: place(pil, stopwatch(t), W / 2, 960, pop(t, p[3] + 0.4), wob(t, 5, 8), 1, 0.4)
+    if t >= p[3] + 0.4: place(pil, stopwatch(t), W / 2, 1000, 0.75 * pop(t, p[3] + 0.4), wob(t, 5, 8), 1, 0.4)
     visualizer(pil, f, t); glitch_sticker(pil, f, t)
     return M.camera(M.to_np(pil.convert("RGB")), 1.0 + 0.05 * ease_io(lin(t, 0, DUR("L6"))), 0.5, 0.45)
 
