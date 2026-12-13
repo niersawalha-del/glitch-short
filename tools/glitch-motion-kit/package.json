@@ -1,0 +1,6 @@
+{
+  "name": "glitch-motion-kit",
+  "private": true,
+  "scripts": { "check": "hyperframes check", "render": "hyperframes render -o out.mp4" },
+  "devDependencies": { "hyperframes": "0.10.40" }
+}

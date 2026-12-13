@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* GlitchTool motion kit: warm dark studio look (like the mr.pynk reel), one accent */
+      :root {
+        --ground: #160f0c; --card: #231c18; --card2: #1a1411; --hair: #3a302a;
+        --ink: #f6efe8; --muted: #a2968c; --accent: #e8743f; --acid: #46f29a; --blue: #4d8dff;
+        --serif: "EB Garamond", serif; --sans: "Inter", sans-serif; --mono: "JetBrains Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--sans); perspective: 1600px; }
+      .layer { position: absolute; inset: 0; }
+
+      /* background life: warm glow + drifting dust */
+      #glow { background: radial-gradient(ellipse 70% 45% at 50% 38%, rgba(232,116,63,0.20), transparent 70%),
+                           radial-gradient(ellipse 60% 30% at 50% 100%, rgba(232,116,63,0.12), transparent 70%); }
+      .dust { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,230,210,0.5); }
+
+      /* A: app window */
+      #win { position: absolute; left: 110px; top: 300px; width: 860px; height: 520px; border-radius: 34px;
+             background: linear-gradient(180deg, #2a221d, var(--card)); border: 2px solid var(--hair);
+             box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 80px rgba(232,116,63,.12); transform-origin: 50% 80%; }
+      .dots { position: absolute; left: 34px; top: 30px; display: flex; gap: 14px; }
+      .dots i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+      #hello { position: absolute; top: 96px; width: 100%; text-align: center; font-family: var(--serif); font-size: 64px; color: var(--ink); }
+      #hello b { color: var(--accent); font-weight: 400; }
+      #box { position: absolute; left: 50px; top: 210px; width: 760px; height: 250px; border-radius: 26px; background: #1d1714; border: 2px solid var(--hair); }
+      #ph { position: absolute; left: 34px; top: 150px; font-size: 32px; color: var(--muted); }
+      #typed { position: absolute; left: 34px; top: 150px; font-size: 34px; color: var(--ink); white-space: nowrap; overflow: hidden; width: 0; }
+      #model { position: absolute; right: 110px; top: 196px; font-family: var(--mono); font-size: 28px; color: var(--muted); }
+      #send { position: absolute; right: 26px; top: 180px; width: 64px; height: 64px; border-radius: 16px; background: #4a403a; color: #fff; font-size: 36px; text-align: center; line-height: 64px; }
+      #file { position: absolute; left: 150px; top: 880px; width: 260px; height: 200px; border-radius: 22px; background: #120e0c; border: 2px solid var(--hair);
+              box-shadow: 0 20px 60px rgba(0,0,0,.6); font-family: var(--sans); padding: 26px; }
+      #file .n { font-size: 32px; color: var(--ink); } #file .l { font-size: 28px; color: var(--muted); margin-top: 6px; }
+      #file .md { position: absolute; left: 26px; bottom: 22px; font-family: var(--mono); font-size: 18px; color: var(--muted); border: 1px solid var(--hair); border-radius: 8px; padding: 3px 9px; }
+      #cursor { position: absolute; left: 0; top: 0; width: 46px; height: 60px; }
+
+      /* B: code panel */
+      #code { position: absolute; left: 100px; top: 290px; width: 700px; height: 860px; border-radius: 30px; background: #12100f; border: 2px solid var(--hair);
+              box-shadow: 0 40px 120px rgba(0,0,0,.65); overflow: hidden; font-family: var(--mono); }
+      #hdr { position: absolute; left: 0; top: 0; width: 100%; height: 100px; background: #12100f; z-index: 2; border-bottom: 2px solid var(--hair); }
+      #tab { position: absolute; z-index: 3; left: 30px; top: 22px; background: var(--accent); color: #fff; font-size: 28px; font-weight: 700; padding: 10px 22px; border-radius: 30px; }
+      #vp { position: absolute; left: 0; top: 104px; right: 0; bottom: 0; overflow: hidden; }
+      #lines { position: absolute; left: 0; top: 6px; width: 100%; }
+      .ln { height: 50px; font-size: 28px; line-height: 50px; padding-left: 74px; color: #b9b0a8; white-space: nowrap; position: relative; }
+      .ln span.k { color: #ff9a6a; } .ln span.s { color: var(--acid); } .ln span.c { color: #6d655e; }
+      .ln::before { content: attr(data-n); position: absolute; left: 12px; width: 44px; text-align: right; color: #5a524c; }
+      #sel { position: absolute; left: 0; top: 6px; width: 100%; height: 50px; background: rgba(77,141,255,.28); border-left: 6px solid var(--blue); }
+
+      /* C: audio orb */
+      #orbwrap { position: absolute; left: 540px; top: 640px; width: 0; height: 0; }
+      #halo { position: absolute; left: -330px; top: -330px; width: 660px; height: 660px; border-radius: 50%;
+              background: radial-gradient(circle, rgba(77,141,255,.55), rgba(77,141,255,.12) 45%, transparent 70%); filter: blur(20px); }
+      #orb { position: absolute; left: -120px; top: -120px; width: 240px; height: 240px; border-radius: 50%;
+             background: radial-gradient(circle at 35% 35%, #c9ffe0, var(--acid) 35%, #3b8cff 75%); box-shadow: 0 0 80px rgba(70,242,154,.6); }
+      #play { position: absolute; left: -26px; top: -34px; width: 0; height: 0; border-left: 62px solid rgba(10,20,30,.85); border-top: 36px solid transparent; border-bottom: 36px solid transparent; }
+      #aolabel { position: absolute; left: -300px; top: 170px; width: 600px; text-align: center; font-size: 52px; font-weight: 700;
+                 background: linear-gradient(90deg, var(--acid), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #gen { position: absolute; left: 150px; top: 900px; width: 620px; height: 200px; border-radius: 28px; background: rgba(30,34,44,.92); border: 2px solid #2d3444; padding: 28px 34px; }
+      #gen .t { font-size: 28px; color: #dfe6f3; }
+      .bar { position: relative; height: 16px; margin-top: 30px; border-radius: 10px; background: #2b3242; overflow: hidden; }
+      .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 10px; background: linear-gradient(90deg, var(--acid), var(--blue)); }
+
+      /* D: comment CTA */
+      #cw { position: absolute; left: 120px; top: 450px; width: 760px; text-align: center; font-size: 96px; font-weight: 900; color: var(--ink); }
+      #bub { position: absolute; left: 200px; top: 620px; width: 540px; height: 200px; border-radius: 60px; background: var(--accent);
+             box-shadow: 0 0 90px rgba(232,116,63,.55); text-align: center; line-height: 200px; font-size: 110px; font-weight: 900; color: #fff; letter-spacing: 0.02em; }
+      #bub::after { content: ""; position: absolute; left: 80px; bottom: -40px; border-top: 50px solid var(--accent); border-right: 50px solid transparent; }
+      #send2 { position: absolute; left: 120px; top: 900px; width: 660px; text-align: center; font-size: 40px; color: var(--muted); }
+
+      /* captions: monospace chip, word group at a time */
+      .cap { position: absolute; left: 120px; top: 1150px; width: 660px; text-align: center; }
+      .cap span { display: inline-block; font-family: var(--mono); font-size: 44px; color: #fff; background: rgba(70,64,60,.88); padding: 8px 22px; border-radius: 10px; }
+      .cap b { color: #ffd2b0; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13.5" data-width="1080" data-height="1920">
+      <div id="bg" class="clip layer" data-start="0" data-duration="13.5" data-track-index="0" data-track-kind="graphics">
+        <div id="glow" class="layer"></div>
+        <div id="dustlayer" class="layer"></div>
+      </div>
+
+      <!-- A: Claude window, file drag, prompt typing (0 - 4.1 s) -->
+      <div id="sceneA" class="clip layer" data-start="0" data-duration="4.5" data-track-index="1" data-track-kind="graphics">
+        <div id="win">
+          <div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+          <div id="hello"><b>✳</b> Up late, GLITCH?</div>
+          <div id="box">
+            <div id="ph">How can I help you today?</div>
+            <div id="typed">make a motion graphic for my intro</div>
+            <div id="model">Opus 5.5</div>
+            <div id="send">↑</div>
+          </div>
+        </div>
+        <div id="file"><div class="n" data-layout-ignore>SKILL.md</div><div class="l" data-layout-ignore>40 lines</div><div class="md" data-layout-ignore>MD</div></div>
+        <svg id="cursor" viewBox="0 0 46 60"><path d="M3 3 L3 50 L15 39 L24 58 L32 54 L23 36 L40 36 Z" fill="#fff" stroke="#000" stroke-width="3"/></svg>
+      </div>
+
+      <!-- B: code panel with moving selection (4.0 - 7.6 s) -->
+      <div id="sceneB" class="clip layer" data-start="4.4" data-duration="3.6" data-track-index="2" data-track-kind="graphics">
+        <div id="code">
+          <div id="hdr"></div><div id="tab">motion-design / SKILL.md</div>
+          <div id="vp"><div id="sel"></div>
+          <div id="lines">
+            <div class="ln" data-n="1"><span class="c">---</span></div>
+            <div class="ln" data-n="2"><span class="k">name:</span> glitch-motion</div>
+            <div class="ln" data-n="3"><span class="k">look:</span> <span class="s">"warm dark, one accent"</span></div>
+            <div class="ln" data-n="4"><span class="c">---</span></div>
+            <div class="ln" data-n="5"><span class="k">#</span> Hook in frame 0</div>
+            <div class="ln" data-n="6">Show the result first. Never a</div>
+            <div class="ln" data-n="7">dark, empty or slow opening.</div>
+            <div class="ln" data-n="8"><span class="k">#</span> Pace</div>
+            <div class="ln" data-n="9">Change every <span class="s">1-2 s</span>, beat every <span class="s">3 s</span>.</div>
+            <div class="ln" data-n="10"><span class="k">#</span> Moves</div>
+            <div class="ln" data-n="11">pop · rise · blur-in · whip · slam</div>
+            <div class="ln" data-n="12"><span class="k">#</span> Captions</div>
+            <div class="ln" data-n="13">mono chip, 2-4 words, safe zone</div>
+            <div class="ln" data-n="14"><span class="k">#</span> Ending</div>
+            <div class="ln" data-n="15">comment <span class="s">"GLITCH"</span> -> send the prompt</div>
+            <div class="ln" data-n="16"><span class="k">render:</span> 1080x1920 · 30 fps</div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- C: audio overview orb (7.5 - 10.1 s) -->
+      <div id="sceneC" class="clip layer" data-start="7.9" data-duration="2.6" data-track-index="3" data-track-kind="graphics">
+        <div id="orbwrap"><div id="halo"></div><div id="orb"></div><div id="play"></div><div id="aolabel">Audio Overview</div></div>
+        <div id="gen"><div class="t">Generating audio overview…</div><div class="bar"><i id="b1"></i></div><div class="bar"><i id="b2"></i></div></div>
+      </div>
+
+      <!-- D: comment CTA (10 - 12.5 s) -->
+      <div id="sceneD" class="clip layer" data-start="10.4" data-duration="3.1" data-track-index="4" data-track-kind="graphics">
+        <div id="cw">comment</div>
+        <div id="bub">GLITCH</div>
+        <div id="send2">and I'll send you the prompt</div>
+      </div>
+
+      <!-- captions -->
+      <div id="c1" class="clip cap" data-start="0" data-duration="1.2" data-track-index="5" data-track-kind="captions"><span>this <b>claude</b> skill</span></div>
+      <div id="c2" class="clip cap" data-start="1.2" data-duration="0.7" data-track-index="5" data-track-kind="captions"><span>drag the file</span></div>
+      <div id="c3" class="clip cap" data-start="1.9" data-duration="1.6" data-track-index="5" data-track-kind="captions"><span>describe your idea</span></div>
+      <div id="c4" class="clip cap" data-start="3.5" data-duration="0.9" data-track-index="5" data-track-kind="captions"><span>say <b>go</b></span></div>
+      <div id="c5" class="clip cap" data-start="4.4" data-duration="1.8" data-track-index="5" data-track-kind="captions"><span>it writes the code</span></div>
+      <div id="c6" class="clip cap" data-start="6.2" data-duration="1.7" data-track-index="5" data-track-kind="captions"><span>and renders it in 4K</span></div>
+      <div id="c7" class="clip cap" data-start="7.9" data-duration="1.2" data-track-index="5" data-track-kind="captions"><span>no credits</span></div>
+      <div id="c8" class="clip cap" data-start="9.1" data-duration="1.3" data-track-index="5" data-track-kind="captions"><span>just <b>claude</b></span></div>
+    </div>
+    <script>
+      // seeded dust (deterministic)
+      (function () {
+        let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const host = document.getElementById("dustlayer");
+        for (let i = 0; i < 36; i++) {
+          const d = document.createElement("div"); d.className = "dust"; d.id = "dust" + i;
+          d.style.left = (r() * 1080).toFixed(0) + "px"; d.style.top = (r() * 1920).toFixed(0) + "px";
+          d.style.opacity = (0.25 + r() * 0.6).toFixed(2); d.dataset.dx = ((r() - 0.5) * 80).toFixed(0); d.dataset.dy = (-30 - r() * 90).toFixed(0);
+          host.appendChild(d);
+        }
+      })();
+
+      const tl = gsap.timeline({ paused: true });
+      document.querySelectorAll(".dust").forEach((d) => tl.to(d, { x: +d.dataset.dx, y: +d.dataset.dy, duration: 13.5, ease: "none" }, 0));
+      tl.fromTo("#glow", { opacity: 0.75 }, { opacity: 1, duration: 13.5, ease: "none" }, 0);
+
+      // A: window is already on screen at frame 0, settles from a tilt
+      tl.fromTo("#win", { rotationX: 16, y: 40, scale: 0.94 }, { rotationX: 0, y: 0, scale: 1, duration: 0.7, ease: "expo.out" }, 0);
+      tl.fromTo("#file", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.4);
+      tl.fromTo("#cursor", { x: 120, y: 1260 }, { x: 330, y: 1010, duration: 0.5, ease: "power3.out" }, 0.5);
+      // drag the file into the prompt box
+      tl.to("#file", { x: 10, y: -400, scale: 0.55, duration: 0.65, ease: "power2.inOut" }, 1.2);
+      tl.to("#cursor", { x: 300, y: 620, duration: 0.65, ease: "power2.inOut" }, 1.2);
+      tl.to("#ph", { opacity: 0, duration: 0.15 }, 1.75);
+      tl.to("#typed", { width: 640, duration: 1.0, ease: "steps(34)" }, 1.9);
+      tl.to("#cursor", { x: 860, y: 560, duration: 0.45, ease: "power3.out" }, 3.0);
+      tl.to("#send", { backgroundColor: "#e8743f", scale: 1.12, duration: 0.15, ease: "power2.out" }, 3.5);
+      tl.to("#send", { scale: 1, duration: 0.2, ease: "power2.out" }, 3.65);
+      tl.to(["#win", "#file", "#cursor"], { y: "-=1300", filter: "blur(10px)", duration: 0.28, ease: "power3.in" }, 4.2);
+
+      // B: code panel arrives from below, blurred, sharpens
+      tl.fromTo("#code", { y: 900, rotationX: -14, filter: "blur(12px)" }, { y: 0, rotationX: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 4.4);
+      tl.fromTo("#tab", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.8)" }, 4.7);
+      tl.fromTo("#sel", { y: 50 * 4 }, { y: 50 * 6, duration: 0.5, ease: "power2.inOut" }, 5.1);
+      tl.to("#sel", { y: 50 * 8, duration: 0.45, ease: "power2.inOut" }, 5.9);
+      tl.to("#sel", { y: 50 * 7, height: 100, duration: 0.45, ease: "power2.inOut" }, 6.3);
+      tl.to(["#lines"], { y: -150, duration: 0.6, ease: "power2.inOut" }, 6.3);
+      tl.to("#code", { x: -1200, filter: "blur(14px)", duration: 0.26, ease: "power3.in" }, 7.7);
+
+      // C: orb blooms, play shows, bars fill
+      tl.fromTo("#orb", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "expo.out" }, 7.9);
+      tl.fromTo("#halo", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "expo.out" }, 7.9);
+      tl.fromTo("#play", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 8.25);
+      tl.fromTo("#aolabel", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 8.4);
+      tl.fromTo("#gen", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 8.8);
+      tl.to("#b1", { width: "100%", duration: 1.0, ease: "power1.inOut" }, 9.0);
+      tl.to("#b2", { width: "78%", duration: 1.2, ease: "power1.inOut" }, 9.15);
+      tl.to(["#orbwrap", "#gen"], { scale: 1.6, opacity: 0, filter: "blur(16px)", duration: 0.3, ease: "power3.in" }, 10.2);
+
+      // D: comment CTA
+      tl.fromTo("#cw", { y: 60, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 10.4);
+      tl.fromTo("#bub", { scale: 0.3, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.6)" }, 10.75);
+      tl.fromTo("#send2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 11.3);
+
+      // captions pop in (child span, never the clip)
+      ["#c1", "#c2", "#c3", "#c4", "#c5", "#c6", "#c7", "#c8"].forEach((id) => {
+        const start = parseFloat(document.querySelector(id).dataset.start);
+        if (start === 0) return; // first caption is already on screen at frame 0
+        tl.fromTo(id + " span", { scale: 0.86, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.18, ease: "back.out(2)" }, start);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
