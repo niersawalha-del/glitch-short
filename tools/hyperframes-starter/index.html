@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #05080a; --ink: #ffffff; --acid: #39ff88; --hot: #ff3b5c; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; font-family: "Inter", sans-serif; overflow: hidden; }
+      .layer { position: absolute; inset: 0; }
+      #rain { background:
+        repeating-linear-gradient(90deg, rgba(57,255,136,0.06) 0 2px, transparent 2px 54px),
+        radial-gradient(ellipse at 50% 42%, rgba(57,255,136,0.22), transparent 60%); }
+      #eyewrap { position: absolute; left: 540px; top: 700px; width: 0; height: 0; }
+      #eye { position: absolute; left: -330px; top: -170px; width: 660px; height: 340px; border-radius: 50%;
+        border: 14px solid var(--acid); box-shadow: 0 0 60px var(--acid), inset 0 0 50px rgba(57,255,136,.5); background: radial-gradient(circle, #0b2a18 0 40%, #03110a 70%); }
+      #iris { position: absolute; left: 190px; top: 30px; width: 252px; height: 252px; border-radius: 50%;
+        border: 10px solid var(--acid); background: radial-gradient(circle, #000 0 38%, #0e3d22 40% 100%); box-shadow: 0 0 40px var(--acid); }
+      #lid { position: absolute; left: -350px; top: -190px; width: 700px; height: 380px; background: var(--ground); transform-origin: 50% 0%; }
+      #l1, #l2 { position: absolute; width: 1080px; text-align: center; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+      #l1 { top: 330px; font-size: 118px; color: var(--ink); text-shadow: 0 6px 0 #000; }
+      #l2 { top: 950px; font-size: 150px; color: #ffe94a; text-shadow: 0 8px 0 #000, 0 0 40px rgba(255,233,74,.4); }
+      #term { position: absolute; left: 150px; top: 1150px; width: 780px; height: 120px; border-radius: 22px; background: #0f1418;
+        border: 2px solid #2a333a; font-family: "JetBrains Mono", monospace; font-size: 46px; color: var(--hot); padding: 32px 36px; overflow: hidden; white-space: nowrap; }
+      #typed { display: inline-block; overflow: hidden; vertical-align: top; width: 0; }
+      #flash { background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+      <div id="bg" class="clip layer" data-start="0" data-duration="4" data-track-index="0"><div id="rain" class="layer"></div></div>
+      <div id="eyelayer" class="clip layer" data-start="0" data-duration="4" data-track-index="1">
+        <div id="eyewrap"><div id="eye"><div id="iris"></div></div><div id="lid"></div></div>
+      </div>
+      <div id="text" class="clip layer" data-start="0" data-duration="4" data-track-index="2">
+        <div id="l1">AI HID ITS</div>
+        <div id="l2">THOUGHTS</div>
+        <div id="term"><span id="typed">They should not see it.</span></div>
+      </div>
+      <div id="fx" class="clip layer" data-start="0" data-duration="4" data-track-index="3"><div id="flash" class="layer"></div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // frame 0 already carries the hook: eye open, headline on screen
+      tl.fromTo("#eyewrap", { scale: 1.18 }, { scale: 1, duration: 0.5, ease: "power4.out" }, 0);
+      tl.fromTo("#l1", { y: -40, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 0);
+      tl.fromTo("#l2", { scale: 1.12 }, { scale: 1, duration: 0.3, ease: "power4.out" }, 0.05);
+      // iris darts toward the viewer
+      tl.to("#iris", { x: -70, duration: 0.18, ease: "power2.inOut" }, 0.55);
+      tl.to("#iris", { x: 60, duration: 0.22, ease: "power2.inOut" }, 0.9);
+      tl.to("#iris", { x: 0, scale: 0.85, duration: 0.25, ease: "power3.out" }, 1.25);
+      // typed secret line
+      tl.to("#typed", { width: 690, duration: 1.1, ease: "steps(23)" }, 0.6);
+      // blink and glitch shake on "not"
+      tl.fromTo("#lid", { scaleY: 0 }, { scaleY: 1, duration: 0.08, ease: "power1.in" }, 1.9);
+      tl.to("#lid", { scaleY: 0, duration: 0.12, ease: "power1.out" }, 1.98);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.7, duration: 0.04 }, 2.1);
+      tl.to("#flash", { opacity: 0, duration: 0.18 }, 2.14);
+      tl.fromTo("#text", { x: 0 }, { x: 18, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 2.1);
+      tl.to("#term", { borderColor: "#ff3b5c", boxShadow: "0 0 40px rgba(255,59,92,.6)", duration: 0.2 }, 2.1);
+      tl.to("#eyewrap", { scale: 1.08, duration: 1.8, ease: "none" }, 2.2);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
